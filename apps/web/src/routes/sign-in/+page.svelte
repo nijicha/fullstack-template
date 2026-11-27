@@ -5,4 +5,4 @@
 	let { data }: PageProps = $props();
 </script>
 
-<AuthForm mode="sign-in" redirectTo={data.redirectTo} />
+<AuthForm mode="sign-in" redirectTo={data.redirectTo} notice={data.notice} />

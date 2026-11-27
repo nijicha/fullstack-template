@@ -31,6 +31,16 @@ Host ports avoid common defaults so they don't collide with a locally installed 
 2. **Package scope (optional).** Workspaces are named `@app/*`. To rename, replace `@app/` across the repo and run `bun install` to refresh `bun.lock`.
 3. **Example code.** `projects` (API module, schema, web route, seed, tests) and the `send-welcome-email` job are examples showing each pattern end to end. Keep them as references, or delete them along with their migration lines.
 4. **Secrets.** Generate a real `BETTER_AUTH_SECRET` (`openssl rand -base64 32`). In production the API refuses to start with the `.env.example` placeholder.
+5. **Email.** Verify a sending domain in [Resend](https://resend.com), then set `MAIL_PROVIDER=resend`, `RESEND_API_KEY` and `MAIL_FROM` (e.g. `Acme <no-reply@mail.acme.com>`) for the worker. Set `AUTH_REQUIRE_EMAIL_VERIFICATION=true` on the API if users must confirm their address before signing in.
+
+## Email
+
+The API never sends mail itself. It enqueues `send-welcome-email` on sign-up, and Better Auth's callbacks enqueue `send-verification-email` and `send-password-reset-email`; the worker delivers them through a `Mailer` (`apps/worker/src/mailer.ts`):
+
+- **`MAIL_PROVIDER=console`** (the default outside production) logs each email. In development it also prints the body, so verification and reset links can be clicked from the worker's terminal.
+- **`MAIL_PROVIDER=resend`** sends through Resend. The BullMQ job id is the idempotency key, so a retried job never sends twice. Permanent errors (invalid key, bad sender, validation) fail the job at once; anything else is retried with backoff.
+
+Production requires `MAIL_PROVIDER` to be set explicitly. Jobs carrying one-time links are removed from Redis as soon as they finish, and their payloads are never logged. Email copy lives in `apps/worker/src/emails.ts` and reads `APP_NAME`.
 
 ## Keeping secrets out of git
 
@@ -98,6 +108,7 @@ Multi-stage `oven/bun` Dockerfiles live in `apps/*/Dockerfile`; build them from 
 ```sh
 # .env.production (gitignored):
 #   POSTGRES_PASSWORD=...  BETTER_AUTH_SECRET=<32+ chars>  PUBLIC_URL=https://app.example.com
+#   MAIL_PROVIDER=resend  RESEND_API_KEY=re_...  MAIL_FROM="Acme <no-reply@mail.acme.com>"
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 ```
 

@@ -17,13 +17,14 @@
 		"test:e2e": "bun --env-file=../../.env run playwright test"
 	},
 	"devDependencies": {
+		"@app/api": "workspace:*",
+		"@app/config": "workspace:*",
+		"@app/db": "workspace:*",
 		"@elysiajs/eden": "1.4.9",
 		"@fontsource-variable/geist": "5.3.0",
 		"@internationalized/date": "3.12.4",
 		"@lucide/svelte": "1.81.0",
 		"@playwright/test": "1.65.1",
-		"@app/api": "workspace:*",
-		"@app/config": "workspace:*",
 		"@sveltejs/adapter-node": "6.0.6",
 		"@sveltejs/kit": "3.4.1",
 		"@sveltejs/vite-plugin-svelte": "7.3.2",

@@ -19,7 +19,8 @@
 		"start": "bun --env-file=../../.env src/index.ts",
 		"start:cluster": "bun --env-file=../../.env src/cluster.ts",
 		"build": "bun build src/index.ts src/cluster.ts --target=bun --outdir=dist",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"auth:generate": "bunx auth@1.7.28 generate --config auth.config.ts --output ../../packages/db/src/schema/auth.ts --yes && biome check --write ../../packages/db/src/schema/auth.ts"
 	},
 	"devDependencies": {
 		"@elysiajs/eden": "1.4.9"

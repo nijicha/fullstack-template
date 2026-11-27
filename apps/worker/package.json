@@ -6,7 +6,8 @@
 	"dependencies": {
 		"@app/config": "workspace:*",
 		"@app/queue": "workspace:*",
-		"bullmq": "6.7.10"
+		"bullmq": "6.7.10",
+		"resend": "6.40.1"
 	},
 	"scripts": {
 		"dev": "bun --env-file=../../.env --watch src/index.ts",

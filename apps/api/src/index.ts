@@ -16,6 +16,8 @@ const auth = createAuth({
 	db,
 	secret: env.BETTER_AUTH_SECRET,
 	baseURL: env.BETTER_AUTH_URL,
+	requireEmailVerification: env.AUTH_REQUIRE_EMAIL_VERIFICATION,
+	enqueue: enqueueJob,
 	onUserCreated: async (user) => {
 		// Don't fail sign-up if Redis is briefly unavailable; the endpoint can re-enqueue.
 		await enqueueJob('send-welcome-email', { userId: user.id, email: user.email, name: user.name }).catch((error) =>

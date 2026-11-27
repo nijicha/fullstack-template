@@ -1,6 +1,6 @@
 import { type JobsOptions, Queue } from 'bullmq';
 import type { Redis } from 'ioredis';
-import { type JobName, type JobPayload, type JobPayloads, parseJobPayload, QUEUE_NAME } from './jobs.ts';
+import { type JobName, type JobPayload, type JobPayloads, parseJobPayload, QUEUE_NAME, sensitiveJobs } from './jobs.ts';
 
 /** Retries with exponential backoff: 1s, 2s, 4s, 8s between 5 attempts. */
 export const defaultJobOptions: JobsOptions = {
@@ -9,6 +9,9 @@ export const defaultJobOptions: JobsOptions = {
 	removeOnComplete: { age: 24 * 3600, count: 1_000 },
 	removeOnFail: { age: 7 * 24 * 3600 },
 };
+
+/** Applied on top of the defaults for jobs carrying one-time links. */
+const sensitiveJobOptions: JobsOptions = { removeOnComplete: true, removeOnFail: { age: 3600 } };
 
 export type AppQueue = Queue<JobPayloads[JobName], unknown, JobName>;
 
@@ -23,7 +26,8 @@ export async function enqueue<N extends JobName>(
 	data: JobPayload<N>,
 	opts?: JobsOptions,
 ): Promise<{ id: string }> {
-	const job = await queue.add(name, parseJobPayload(name, data), opts);
+	const options = sensitiveJobs.has(name) ? { ...sensitiveJobOptions, ...opts } : opts;
+	const job = await queue.add(name, parseJobPayload(name, data), options);
 	return { id: job.id ?? '' };
 }
 
