@@ -20,5 +20,8 @@
 		"start:cluster": "bun --env-file=../../.env src/cluster.ts",
 		"build": "bun build src/index.ts src/cluster.ts --target=bun --outdir=dist",
 		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@elysiajs/eden": "1.4.9"
 	}
 }
