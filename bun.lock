@@ -75,6 +75,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@stack/config": "workspace:*",
+        "better-auth": "1.7.28",
         "drizzle-orm": "0.45.4",
         "postgres": "4.1.1",
       },
