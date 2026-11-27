@@ -38,9 +38,33 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
 
-  e2e:
-    name: End-to-end (Playwright)
+  docker:
+    name: Docker image (${{ matrix.app }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, worker, web]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: docker build -f apps/${{ matrix.app }}/Dockerfile -t app-${{ matrix.app }}:ci .
+      # Started with no env, a healthy bundle loads and exits with the env validation error.
+      # Anything else (a missing module, a bad import) means the production build is broken.
+      - name: Smoke test
+        run: |
+          out=$(docker run --rm -e NODE_ENV=production app-${{ matrix.app }}:ci 2>&1 || true)
+          echo "$out"
+          grep -q 'Invalid environment variables' <<<"$out"
+
+  e2e:
+    name: End-to-end (email verification ${{ matrix.verification && 'required' || 'optional' }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The specs adapt to the mode (see e2e/helpers.ts), so both auth configurations stay covered.
+        verification: [false, true]
     services:
       postgres:
         image: postgres:18-alpine
@@ -58,6 +82,8 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
     env:
       CI: "true"
+      # Shell env wins over the copied .env (bun --env-file doesn't override it).
+      AUTH_REQUIRE_EMAIL_VERIFICATION: ${{ matrix.verification }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -75,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-verification-${{ matrix.verification }}
           path: |
             apps/web/playwright-report
             apps/web/test-results
