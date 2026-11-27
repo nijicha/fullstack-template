@@ -1,0 +1,15 @@
+#!/bin/sh
+# Blocks commits that add secrets. Uses a local `gitleaks` binary if installed,
+# otherwise the pinned Docker image. Enabled by `bun install` (see "prepare").
+# Bypass for a known false positive: add it to .gitleaksignore (never --no-verify for real secrets).
+GITLEAKS_IMAGE="zricethezav/gitleaks:v8.28.0"
+root="$(git rev-parse --show-toplevel)"
+
+if command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks git --pre-commit --staged --redact --no-banner "$root"
+elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  exec docker run --rm -v "$root:/repo" -w /repo "$GITLEAKS_IMAGE" git --pre-commit --staged --redact --no-banner /repo
+else
+  echo "pre-commit: gitleaks not found and Docker unavailable; skipping secret scan (CI still scans)." >&2
+  exit 0
+fi

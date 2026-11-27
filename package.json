@@ -1,5 +1,5 @@
 {
-	"name": "test-stack",
+	"name": "fullstack-template",
 	"private": true,
 	"type": "module",
 	"workspaces": [
@@ -11,19 +11,21 @@
 		"dev:api": "bun run --cwd apps/api dev",
 		"dev:worker": "bun run --cwd apps/worker dev",
 		"dev:web": "bun run --cwd apps/web dev",
-		"build": "bun run --filter '@stack/web' build",
-		"start:api": "bun run --filter '@stack/api' start",
-		"db:generate": "bun run --filter '@stack/db' generate",
-		"db:migrate": "bun run --filter '@stack/db' migrate",
-		"db:seed": "bun run --filter '@stack/db' seed",
-		"db:studio": "bun run --filter '@stack/db' studio",
+		"build": "bun run --filter '@app/web' build",
+		"start:api": "bun run --filter '@app/api' start",
+		"db:generate": "bun run --filter '@app/db' generate",
+		"db:migrate": "bun run --filter '@app/db' migrate",
+		"db:seed": "bun run --filter '@app/db' seed",
+		"db:studio": "bun run --filter '@app/db' studio",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
 		"typecheck": "bun run --filter '*' typecheck",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:e2e": "bun run --filter '@stack/web' test:e2e"
+		"test:e2e": "bun run --filter '@app/web' test:e2e",
+		"prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+		"secrets:scan": "docker run --rm -v \"$PWD:/repo:ro\" zricethezav/gitleaks:v8.28.0 git /repo --redact --no-banner"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

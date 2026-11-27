@@ -1,4 +1,4 @@
-# Stack
+# Fullstack Template
 
 Full-stack TypeScript monorepo on Bun: **SvelteKit 3** web app, **Elysia** API with **Eden Treaty** types, **Drizzle** + PostgreSQL, **Better Auth**, and **BullMQ** background jobs on Redis.
 
@@ -24,6 +24,20 @@ bun run dev
 Optional: `bun run db:seed` creates `demo@example.com` / `demo-password` with two projects.
 
 Host ports avoid common defaults so they don't collide with a locally installed Postgres or Redis, or another Vite app: Postgres is on `54329`, Redis on `63799`, and web on `5180`. Change them in `.env` (`POSTGRES_PORT`, `REDIS_PORT`, `WEB_PORT`); docker compose reads the same file.
+
+## Starting a new project from this template
+
+1. **Name and currency.** Set `APP_NAME` and `DEFAULT_CURRENCY` in `packages/config/src/app.ts`. The API docs title, the web header and tab title, and the money defaults all read from there. Changing the currency also changes a column default, so run `bun run db:generate` afterwards.
+2. **Package scope (optional).** Workspaces are named `@app/*`. To rename, replace `@app/` across the repo and run `bun install` to refresh `bun.lock`.
+3. **Example code.** `projects` (API module, schema, web route, seed, tests) and the `send-welcome-email` job are examples showing each pattern end to end. Keep them as references, or delete them along with their migration lines.
+4. **Secrets.** Generate a real `BETTER_AUTH_SECRET` (`openssl rand -base64 32`). In production the API refuses to start with the `.env.example` placeholder.
+
+## Keeping secrets out of git
+
+- `.env` and `.env.*` (except `.env.example`), keys and certificates are gitignored.
+- `bun install` enables `.githooks/pre-commit`, which runs [gitleaks](https://github.com/gitleaks/gitleaks) on staged changes and blocks commits containing secrets. It uses a local `gitleaks` binary if you have one, otherwise Docker.
+- CI's `secrets` job scans the full git history on every push and pull request. Run the same scan locally with `bun run secrets:scan`.
+- For a false positive, add its fingerprint to `.gitleaksignore` instead of skipping the hook.
 
 ## Scripts (repo root)
 
@@ -62,10 +76,10 @@ browser ──► web (SvelteKit, :5180)
 
 - **The browser only talks to the web origin.** `hooks.server.ts` proxies `/api/auth/*` to the API, so Better Auth cookies are set on the web origin and no CORS is needed. `BETTER_AUTH_URL` is therefore the **web** URL.
 - **Session guard.** `hooks.server.ts` resolves the session by forwarding the cookie to the API's `/api/auth/get-session`, sets `locals.user`, and redirects anonymous users away from `/projects`. On the API, `{ auth: true }` on a route (the macro in `apps/api/src/modules/auth-plugin.ts`) returns 401 or injects `user`.
-- **Typed client.** Server code in the web app calls the API through `createApi(event)` (`apps/web/src/lib/server/api.ts`), an Eden Treaty client typed by `import type { App } from '@stack/api'`. It forwards the cookie. No fetch types are written by hand.
+- **Typed client.** Server code in the web app calls the API through `createApi(event)` (`apps/web/src/lib/server/api.ts`), an Eden Treaty client typed by `import type { App } from '@app/api'`. It forwards the cookie. No fetch types are written by hand.
 - **Thin apps.** The API's `createApp(deps)` takes its dependencies (auth, services, enqueue, health checks), so tests run it with in-memory fakes. Business logic lives in plain modules (`modules/*/service.ts`, `worker/src/jobs/*.ts`).
 - **Env.** Every variable is declared in `packages/config/src/env.ts`. Each process parses its slice at startup and exits with a list of problems if anything is missing (the web app does this in the `init` hook, so builds don't need env).
-- **Money** is stored as integer minor units (`budget_minor`, satang for THB), validated as integers by the API schema and the service. The web converts with string parsing in `apps/web/src/lib/money.ts`, never floats.
+- **Money** is stored as integer minor units (`budget_minor`, e.g. cents; currency from `DEFAULT_CURRENCY`), validated as integers by the API schema and the service. The web converts with string parsing in `apps/web/src/lib/money.ts`, never floats.
 
 ### Production: multiple API processes with `reusePort`
 
@@ -127,6 +141,6 @@ Use the shadcn-svelte CLI from `apps/web`: `bunx shadcn-svelte@1.8.2 add <compon
 - **Vitest runs on Node**, as its docs support. Code under test must not touch `Bun.*` globals. Only the entrypoints (`index.ts`, `cluster.ts`) do.
 - **Bun's isolated linker** (the 1.4 default for workspaces): each workspace must list the packages it imports, including dev tools like `@elysiajs/eden` in the API tests.
 
-## Dependencies beyond the requested stack
+## Notable dependencies
 
-These came with the chosen stack rather than being separate choices: `ioredis` (BullMQ 6's connection peer), `@sveltejs/adapter-node`, the shadcn-svelte init set (`bits-ui` via components, `@lucide/svelte`, `tailwind-variants`, `tw-animate-css`, `cn`, `@fontsource-variable/geist`), and `zod` (used for env and job payload validation; the brief allows `t` or zod).
+Supporting packages that come with the chosen tools: `ioredis` (BullMQ 6's connection peer), `@sveltejs/adapter-node`, the shadcn-svelte init set (`bits-ui` via components, `@lucide/svelte`, `tailwind-variants`, `tw-animate-css`, `cn`, `@fontsource-variable/geist`), and `zod` (used for env and job payload validation).

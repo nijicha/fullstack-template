@@ -13,11 +13,19 @@ apps/web/build
 .DS_Store
 Thumbs.db
 
-# Env
+# Env and credentials: never commit these (the pre-commit hook and CI also scan for secrets)
 .env
 .env.*
 !.env.example
 !.env.test
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+*.local
 
 # Vite
 vite.config.js.timestamp-*

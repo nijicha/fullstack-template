@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Every environment variable the stack reads is declared here, once.
+ * Every environment variable the app reads is declared here, once.
  * Each process parses only the slice it needs, at startup, and exits on error.
  */
 const nodeEnv = z.enum(['development', 'test', 'production']).default('development');
@@ -15,17 +15,31 @@ export const redisEnv = z.object({
 	REDIS_URL: url,
 });
 
-export const apiEnv = z.object({
-	NODE_ENV: nodeEnv,
-	...databaseEnv.shape,
-	...redisEnv.shape,
-	API_PORT: z.coerce.number().int().positive().default(3000),
-	/** Processes to fork in production (`bun run start`). 0 = one per CPU. */
-	API_PROCESSES: z.coerce.number().int().min(0).default(0),
-	BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
-	/** Public origin the browser talks to (the web app, which proxies /api/auth to the API). */
-	BETTER_AUTH_URL: url,
-});
+/** Values shipped in .env.example. Fine for dev, refused in production. */
+const PLACEHOLDER_SECRET = /change-me|dev-only/i;
+
+export const apiEnv = z
+	.object({
+		NODE_ENV: nodeEnv,
+		...databaseEnv.shape,
+		...redisEnv.shape,
+		API_PORT: z.coerce.number().int().positive().default(3000),
+		/** Processes to fork in production (`bun run start`). 0 = one per CPU. */
+		API_PROCESSES: z.coerce.number().int().min(0).default(0),
+		BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
+		/** Public origin the browser talks to (the web app, which proxies /api/auth to the API). */
+		BETTER_AUTH_URL: url,
+	})
+	.superRefine((env, ctx) => {
+		if (env.NODE_ENV !== 'production') return;
+		if (PLACEHOLDER_SECRET.test(env.BETTER_AUTH_SECRET)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['BETTER_AUTH_SECRET'],
+				message: 'is the .env.example placeholder; generate one with `openssl rand -base64 32`',
+			});
+		}
+	});
 
 export const workerEnv = z.object({
 	NODE_ENV: nodeEnv,
