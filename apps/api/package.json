@@ -1,0 +1,24 @@
+{
+	"name": "@stack/api",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@elysiajs/openapi": "1.4.17",
+		"@stack/config": "workspace:*",
+		"@stack/db": "workspace:*",
+		"@stack/queue": "workspace:*",
+		"better-auth": "1.7.28",
+		"elysia": "1.4.32"
+	},
+	"exports": {
+		".": "./src/app.ts"
+	},
+	"scripts": {
+		"dev": "bun --env-file=../../.env --watch src/index.ts",
+		"start": "bun --env-file=../../.env src/index.ts",
+		"start:cluster": "bun --env-file=../../.env src/cluster.ts",
+		"build": "bun build src/index.ts src/cluster.ts --target=bun --outdir=dist",
+		"typecheck": "tsc --noEmit"
+	}
+}
