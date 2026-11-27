@@ -7,7 +7,10 @@
 		"packages/*"
 	],
 	"scripts": {
-		"dev": "bun run --filter '@stack/api' --filter '@stack/worker' --filter '@stack/web' dev",
+		"dev": "bun run --parallel dev:api dev:worker dev:web",
+		"dev:api": "bun run --cwd apps/api dev",
+		"dev:worker": "bun run --cwd apps/worker dev",
+		"dev:web": "bun run --cwd apps/web dev",
 		"build": "bun run --filter '@stack/web' build",
 		"start:api": "bun run --filter '@stack/api' start",
 		"db:generate": "bun run --filter '@stack/db' generate",

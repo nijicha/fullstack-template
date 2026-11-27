@@ -6,6 +6,7 @@
 			"**",
 			"!**/migrations/meta",
 			"!apps/web/src/lib/components/ui",
+			"!apps/web/src/lib/utils.ts",
 			"!**/.svelte-kit",
 			"!**/build",
 			"!**/dist"
@@ -21,7 +22,7 @@
 	},
 	"html": {
 		"experimentalFullSupportEnabled": true,
-		"formatter": { "enabled": true }
+		"formatter": { "enabled": true, "indentScriptAndStyle": true }
 	},
 	"css": {
 		"parser": { "tailwindDirectives": true }
