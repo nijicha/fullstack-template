@@ -9,7 +9,7 @@ Prerequisites: [Bun](https://bun.sh) 1.4.5+, Node.js 22.17+ (Vite, Vitest and Pl
 ```sh
 cp .env.example .env
 bun install
-docker compose up -d
+docker compose up -d --wait   # --wait blocks until Postgres/Redis are healthy
 bun run db:migrate
 bun run dev
 ```
