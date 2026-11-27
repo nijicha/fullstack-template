@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '../app.css';
+	import { APP_NAME } from '@app/config';
 	import favicon from '#lib/assets/favicon.svg';
 	import { authClient } from '#lib/auth-client.ts';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -18,13 +19,13 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon}>
-	<title>Stack</title>
+	<title>{APP_NAME}</title>
 </svelte:head>
 
 <div class="flex min-h-svh flex-col">
 	<header class="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-3">
 		<nav class="flex items-center gap-4">
-			<a href="/" class="font-semibold">Stack</a>
+			<a href="/" class="font-semibold">{APP_NAME}</a>
 			{#if data.user}
 				<a href="/projects" class="text-sm text-muted-foreground hover:text-foreground">Projects</a>
 			{/if}

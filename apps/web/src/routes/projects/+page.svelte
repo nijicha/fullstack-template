@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { DEFAULT_CURRENCY } from '@app/config';
 	import FolderIcon from '@lucide/svelte/icons/folder';
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -23,7 +24,9 @@
 	<Card.Root>
 		<Card.Header>
 			<Card.Title>New project</Card.Title>
-			<Card.Description>Budgets are stored as integer satang; enter them in baht.</Card.Description>
+			<Card.Description
+				>Budgets are stored as integer minor units (cents); enter them as a normal amount.</Card.Description
+			>
 		</Card.Header>
 		<Card.Content>
 			<form
@@ -44,7 +47,7 @@
 						<Input id="name" name="name" required maxlength={120} value={form?.name ?? ''} />
 					</Field.Field>
 					<Field.Field>
-						<Field.FieldLabel for="budget">Budget (THB)</Field.FieldLabel>
+						<Field.FieldLabel for="budget">Budget ({DEFAULT_CURRENCY})</Field.FieldLabel>
 						<Input id="budget" name="budget" inputmode="decimal" placeholder="0.00" value={form?.budget ?? ''} />
 					</Field.Field>
 					<Button type="submit" disabled={pending}>

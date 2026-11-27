@@ -1,5 +1,6 @@
+import { APP_NAME } from '@app/config';
+import type { Enqueue } from '@app/queue';
 import { type ElysiaOpenAPIConfig, openapi } from '@elysiajs/openapi';
-import type { Enqueue } from '@stack/queue';
 import { Elysia } from 'elysia';
 import type { AuthPort } from './modules/auth-port.ts';
 import { type HealthChecks, healthRoutes } from './modules/health.ts';
@@ -16,7 +17,7 @@ export interface OpenApiExtra {
 
 function buildDocumentation(extra?: OpenApiExtra): OpenApiDocumentation {
 	const documentation: OpenApiDocumentation = {
-		info: { title: 'Stack API', version: '0.0.0' },
+		info: { title: `${APP_NAME} API`, version: '0.0.0' },
 		tags: [
 			{ name: 'projects', description: 'Example CRUD resource' },
 			{ name: 'jobs', description: 'Background jobs' },

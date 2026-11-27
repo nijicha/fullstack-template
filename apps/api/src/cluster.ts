@@ -6,7 +6,7 @@
  */
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { apiEnv, loadEnv } from '@stack/config';
+import { apiEnv, loadEnv } from '@app/config';
 
 const env = loadEnv(apiEnv);
 const count = env.API_PROCESSES > 0 ? env.API_PROCESSES : availableParallelism();

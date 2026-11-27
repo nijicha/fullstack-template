@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from '@app/config';
 import { error, fail } from '@sveltejs/kit';
 import { parseMajorToMinor } from '#lib/money.ts';
 import { createApi } from '#lib/server/api.ts';
@@ -14,7 +15,7 @@ export const actions = {
 		const form = await event.request.formData();
 		const name = String(form.get('name') ?? '').trim();
 		const budget = String(form.get('budget') ?? '0');
-		const currency = 'THB';
+		const currency = DEFAULT_CURRENCY;
 
 		const budgetMinor = parseMajorToMinor(budget || '0', currency);
 		if (!name) return fail(400, { name, budget, message: 'Name is required' });

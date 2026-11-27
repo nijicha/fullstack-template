@@ -1,6 +1,6 @@
-import { apiEnv, loadEnv } from '@stack/config';
-import { createDb, sql } from '@stack/db';
-import { createQueue, createRedisConnection, enqueue } from '@stack/queue';
+import { apiEnv, loadEnv } from '@app/config';
+import { createDb, sql } from '@app/db';
+import { createQueue, createRedisConnection, enqueue } from '@app/queue';
 import { createApp } from './app.ts';
 import { betterAuthOpenApi, createAuth } from './auth.ts';
 import { createProjectsService } from './modules/projects/service.ts';

@@ -2,7 +2,7 @@
  * Idempotent dev seed: a demo user (demo@example.com / demo-password) with two projects.
  * Run with `bun run db:seed` after `bun run db:migrate`.
  */
-import { databaseEnv, loadEnv } from '@stack/config';
+import { DEFAULT_CURRENCY, databaseEnv, loadEnv } from '@app/config';
 import { hashPassword } from 'better-auth/crypto';
 import { eq } from 'drizzle-orm';
 import { createDb } from './client.ts';
@@ -29,8 +29,8 @@ try {
 				password: await hashPassword(DEMO.password),
 			});
 			await tx.insert(projects).values([
-				{ ownerId: DEMO.id, name: 'Website relaunch', budgetMinor: 15_000_000, currency: 'THB' },
-				{ ownerId: DEMO.id, name: 'Mobile app MVP', budgetMinor: 45_050_000, currency: 'THB' },
+				{ ownerId: DEMO.id, name: 'Website relaunch', budgetMinor: 15_000_000, currency: DEFAULT_CURRENCY },
+				{ ownerId: DEMO.id, name: 'Mobile app MVP', budgetMinor: 45_050_000, currency: DEFAULT_CURRENCY },
 			]);
 		});
 		console.log(`Seeded ${DEMO.email} / ${DEMO.password} with 2 projects.`);

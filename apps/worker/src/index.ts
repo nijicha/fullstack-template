@@ -1,5 +1,5 @@
-import { loadEnv, workerEnv } from '@stack/config';
-import { createRedisConnection, QUEUE_NAME } from '@stack/queue';
+import { loadEnv, workerEnv } from '@app/config';
+import { createRedisConnection, QUEUE_NAME } from '@app/queue';
 import { Worker } from 'bullmq';
 import { createLogger } from './logger.ts';
 import { createConsoleMailer } from './mailer.ts';

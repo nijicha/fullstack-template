@@ -12,13 +12,13 @@
       },
     },
     "apps/api": {
-      "name": "@stack/api",
+      "name": "@app/api",
       "version": "0.0.0",
       "dependencies": {
         "@elysiajs/openapi": "1.4.17",
-        "@stack/config": "workspace:*",
-        "@stack/db": "workspace:*",
-        "@stack/queue": "workspace:*",
+        "@app/config": "workspace:*",
+        "@app/db": "workspace:*",
+        "@app/queue": "workspace:*",
         "better-auth": "1.7.28",
         "elysia": "1.4.32",
       },
@@ -27,7 +27,7 @@
       },
     },
     "apps/web": {
-      "name": "@stack/web",
+      "name": "@app/web",
       "version": "0.0.1",
       "devDependencies": {
         "@elysiajs/eden": "1.4.9",
@@ -35,8 +35,8 @@
         "@internationalized/date": "3.12.4",
         "@lucide/svelte": "1.81.0",
         "@playwright/test": "1.65.1",
-        "@stack/api": "workspace:*",
-        "@stack/config": "workspace:*",
+        "@app/api": "workspace:*",
+        "@app/config": "workspace:*",
         "@sveltejs/adapter-node": "6.0.6",
         "@sveltejs/kit": "3.4.1",
         "@sveltejs/vite-plugin-svelte": "7.3.2",
@@ -55,26 +55,26 @@
       },
     },
     "apps/worker": {
-      "name": "@stack/worker",
+      "name": "@app/worker",
       "version": "0.0.0",
       "dependencies": {
-        "@stack/config": "workspace:*",
-        "@stack/queue": "workspace:*",
+        "@app/config": "workspace:*",
+        "@app/queue": "workspace:*",
         "bullmq": "6.7.10",
       },
     },
     "packages/config": {
-      "name": "@stack/config",
+      "name": "@app/config",
       "version": "0.0.0",
       "dependencies": {
         "zod": "4.6.7",
       },
     },
     "packages/db": {
-      "name": "@stack/db",
+      "name": "@app/db",
       "version": "0.0.0",
       "dependencies": {
-        "@stack/config": "workspace:*",
+        "@app/config": "workspace:*",
         "better-auth": "1.7.28",
         "drizzle-orm": "0.45.4",
         "postgres": "4.1.1",
@@ -84,10 +84,10 @@
       },
     },
     "packages/queue": {
-      "name": "@stack/queue",
+      "name": "@app/queue",
       "version": "0.0.0",
       "dependencies": {
-        "@stack/config": "workspace:*",
+        "@app/config": "workspace:*",
         "bullmq": "6.7.10",
         "ioredis": "6.1.0",
         "zod": "4.6.7",
@@ -289,17 +289,17 @@
 
     "@sinclair/typebox": ["@sinclair/typebox@0.34.52", "", {}, "sha512-XiMQh7qqVlxZzcVD+kkGMNGMzcTrDMLWI7S4x7z1MkCkbDPrekpZXEUK0eZqZFMuHQg2a2DZOcDIh9o5v3Gonw=="],
 
-    "@stack/api": ["@stack/api@workspace:apps/api"],
+    "@app/api": ["@app/api@workspace:apps/api"],
 
-    "@stack/config": ["@stack/config@workspace:packages/config"],
+    "@app/config": ["@app/config@workspace:packages/config"],
 
-    "@stack/db": ["@stack/db@workspace:packages/db"],
+    "@app/db": ["@app/db@workspace:packages/db"],
 
-    "@stack/queue": ["@stack/queue@workspace:packages/queue"],
+    "@app/queue": ["@app/queue@workspace:packages/queue"],
 
-    "@stack/web": ["@stack/web@workspace:apps/web"],
+    "@app/web": ["@app/web@workspace:apps/web"],
 
-    "@stack/worker": ["@stack/worker@workspace:apps/worker"],
+    "@app/worker": ["@app/worker@workspace:apps/worker"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

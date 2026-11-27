@@ -1,4 +1,4 @@
-import type { JobPayload } from '@stack/queue';
+import type { JobPayload } from '@app/queue';
 import type { Logger } from '../logger.ts';
 import type { Mailer } from '../mailer.ts';
 

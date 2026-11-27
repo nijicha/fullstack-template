@@ -1,5 +1,5 @@
+import type { App } from '@app/api';
 import { treaty } from '@elysiajs/eden';
-import type { App } from '@stack/api';
 import { env } from './env.ts';
 
 /**

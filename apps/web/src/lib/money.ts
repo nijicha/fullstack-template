@@ -1,10 +1,10 @@
-/** Money helpers. Amounts are always integer minor units (satang, cents); never floats. */
+/** Money helpers. Amounts are always integer minor units (e.g. cents); never floats. */
 
 export function minorDigits(currency: string): number {
 	return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
-/** "1,234.5" (THB) -> 123450. Parses the string directly, so no float rounding. Returns null if invalid. */
+/** "1,234.5" (USD) -> 123450. Parses the string directly, so no float rounding. Returns null if invalid. */
 export function parseMajorToMinor(input: string, currency: string): number | null {
 	const digits = minorDigits(currency);
 	const match = input

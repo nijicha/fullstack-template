@@ -1,4 +1,4 @@
-import { type JobName, type JobPayload, parseJobPayload } from '@stack/queue';
+import { type JobName, type JobPayload, parseJobPayload } from '@app/queue';
 import type { Job } from 'bullmq';
 import { type SendWelcomeEmailDeps, sendWelcomeEmail } from './jobs/send-welcome-email.ts';
 
@@ -6,7 +6,7 @@ export type ProcessorDeps = SendWelcomeEmailDeps;
 
 type Handlers = { [N in JobName]: (data: JobPayload<N>, deps: ProcessorDeps) => Promise<unknown> };
 
-/** Every JobName must have a handler; adding a job to @stack/queue without one is a type error. */
+/** Every JobName must have a handler; adding a job to @app/queue without one is a type error. */
 export const handlers: Handlers = {
 	'send-welcome-email': sendWelcomeEmail,
 };

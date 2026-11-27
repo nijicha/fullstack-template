@@ -1,4 +1,4 @@
-import { and, type Db, desc, eq, type Project, projects } from '@stack/db';
+import { and, type Db, desc, eq, type Project, projects } from '@app/db';
 
 export interface CreateProjectInput {
 	name: string;

@@ -1,6 +1,6 @@
+import type { Project } from '@app/db';
+import type { JobName } from '@app/queue';
 import { treaty } from '@elysiajs/eden';
-import type { Project } from '@stack/db';
-import type { JobName } from '@stack/queue';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import type { AuthPort, SessionUser } from '../src/modules/auth-port.ts';
@@ -63,7 +63,7 @@ describe('projects API', () => {
 	});
 
 	it('creates and lists projects for the signed-in user', async () => {
-		const created = await api.projects.post({ name: 'Launch', budgetMinor: 150_050, currency: 'THB' });
+		const created = await api.projects.post({ name: 'Launch', budgetMinor: 150_050, currency: 'USD' });
 		expect(created.status).toBe(201);
 		expect(created.data).toMatchObject({ name: 'Launch', budgetMinor: 150_050, ownerId: alice.id });
 

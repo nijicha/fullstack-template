@@ -1,5 +1,5 @@
-import type { Db } from '@stack/db';
-import { account, session, user, verification } from '@stack/db';
+import type { Db } from '@app/db';
+import { account, session, user, verification } from '@app/db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { openAPI } from 'better-auth/plugins';

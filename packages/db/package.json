@@ -1,5 +1,5 @@
 {
-	"name": "@stack/db",
+	"name": "@app/db",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
@@ -15,7 +15,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@stack/config": "workspace:*",
+		"@app/config": "workspace:*",
 		"better-auth": "1.7.28",
 		"drizzle-orm": "0.45.4",
 		"postgres": "4.1.1"

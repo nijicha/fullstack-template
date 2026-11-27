@@ -1,11 +1,11 @@
 {
-	"name": "@stack/worker",
+	"name": "@app/worker",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
 	"dependencies": {
-		"@stack/config": "workspace:*",
-		"@stack/queue": "workspace:*",
+		"@app/config": "workspace:*",
+		"@app/queue": "workspace:*",
 		"bullmq": "6.7.10"
 	},
 	"scripts": {

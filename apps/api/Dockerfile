@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Build from the repo root: docker build -f apps/api/Dockerfile -t stack-api .
+# Build from the repo root: docker build -f apps/api/Dockerfile -t app-api .
 ARG BUN_VERSION=1.4.5
 
 # ---- deps: install the whole workspace from the lockfile (cached until a manifest changes)

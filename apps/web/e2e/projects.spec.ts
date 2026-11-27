@@ -17,7 +17,7 @@ test('sign up, create a project, sign out', async ({ page }) => {
 	await expect(page.getByText('No projects yet')).toBeVisible();
 
 	await page.getByLabel('Name').fill('Website relaunch');
-	await page.getByLabel('Budget (THB)').fill('1500.50');
+	await page.getByLabel(/^Budget/).fill('1500.50');
 	await page.getByRole('button', { name: 'Create' }).click();
 
 	const row = page.getByTestId('project-row').filter({ hasText: 'Website relaunch' });

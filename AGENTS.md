@@ -9,7 +9,7 @@ Bun workspace monorepo. README.md covers architecture, scripts, and the "How toâ
 ## Conventions
 
 - TypeScript strict; write precise types (`unknown` + narrowing where data is untrusted). App code has no `any`; Biome enforces it.
-- Money is integer minor units (`*Minor` fields, e.g. satang). Parse user input from strings (`apps/web/src/lib/money.ts`).
+- Money is integer minor units (`*Minor` fields, e.g. cents). Parse user input from strings (`apps/web/src/lib/money.ts`).
 - Schema changes go through `bun run db:generate`, producing a new migration. Applied migrations are immutable.
 - Apps stay thin: logic lives in plain functions/services that take their dependencies, tested without HTTP or Redis. The API's `createApp(deps)` is the seam.
 - Job payloads are defined once in `packages/queue/src/jobs.ts`; producers and the worker both derive from it.

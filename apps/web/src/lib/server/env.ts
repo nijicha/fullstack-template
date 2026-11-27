@@ -1,4 +1,4 @@
-import { loadEnv, type WebEnv, webEnv } from '@stack/config';
+import { loadEnv, type WebEnv, webEnv } from '@app/config';
 
 let cached: WebEnv | undefined;
 

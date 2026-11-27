@@ -1,4 +1,4 @@
-import type { Enqueue } from '@stack/queue';
+import type { Enqueue } from '@app/queue';
 import { Elysia, t } from 'elysia';
 import { authPlugin } from '../auth-plugin.ts';
 import type { AuthPort } from '../auth-port.ts';

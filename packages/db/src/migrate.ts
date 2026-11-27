@@ -3,7 +3,7 @@
  * locally and by the one-off `migrate` service in production compose,
  * so there is exactly one way migrations get applied.
  */
-import { databaseEnv, loadEnv } from '@stack/config';
+import { databaseEnv, loadEnv } from '@app/config';
 import { sql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { createDb } from './client.ts';
