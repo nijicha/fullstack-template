@@ -42,6 +42,17 @@ The API never sends mail itself. It enqueues `send-welcome-email` on sign-up, an
 
 Production requires `MAIL_PROVIDER` to be set explicitly. Jobs carrying one-time links are removed from Redis as soon as they finish, and their payloads are never logged. Email copy lives in `apps/worker/src/emails.ts` and reads `APP_NAME`.
 
+### Email verification
+
+A verification link is emailed on sign-up either way. With `AUTH_REQUIRE_EMAIL_VERIFICATION=true`, sign-in is refused until it's opened: the sign-in form says so and offers to resend the link. Links land on `/verify-email`, which continues to the original page signed in, or explains an expired or broken link and sends a new one.
+
+The e2e specs pass in both modes (`e2e/helpers.ts` follows the link when it's required), and CI runs them once per mode. To try the required mode locally without stopping your dev servers, run it on spare ports:
+
+```sh
+AUTH_REQUIRE_EMAIL_VERIFICATION=true WEB_PORT=5190 API_PORT=3010 API_URL=http://localhost:3010 \
+  BETTER_AUTH_URL=http://localhost:5190 bun run test:e2e
+```
+
 ## Keeping secrets out of git
 
 - `.env` and `.env.*` (except `.env.example`), keys and certificates are gitignored.
@@ -101,7 +112,7 @@ If any child exits unexpectedly, the launcher stops the rest and exits non-zero 
 
 ### Docker
 
-Multi-stage `oven/bun` Dockerfiles live in `apps/*/Dockerfile`; build them from the repo root. The API and worker are bundled with `bun build` into self-contained JS, so their runtime images have no `node_modules`. The web image ships the adapter-node `build/` folder.
+Multi-stage `oven/bun` Dockerfiles live in `apps/*/Dockerfile`; build them from the repo root. The API and worker are bundled with `bun build` into self-contained JS, so their runtime images have no `node_modules`. The web image ships the adapter-node `build/` folder. CI builds all three images on every push and starts each one to check the bundle loads.
 
 `docker-compose.prod.yml` runs everything: Postgres, Redis, a one-off `migrate` service, the API cluster, the worker and web (published on `:8080`).
 

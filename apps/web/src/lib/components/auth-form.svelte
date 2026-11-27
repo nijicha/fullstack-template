@@ -7,7 +7,9 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Spinner } from '#lib/components/ui/spinner/index.js';
 	import { useHydrated } from '#lib/hydrated.svelte.ts';
+	import { verifyEmailCallback } from '#lib/redirect.ts';
 	import { goto, invalidateAll } from '$app/navigation';
+	import ResendVerification from './resend-verification.svelte';
 
 	let {
 		mode,
@@ -22,19 +24,27 @@
 	let pending = $state(false);
 	/** Set after sign-up when the server requires email verification before sign-in. */
 	let checkEmail = $state(false);
+	/** Set when sign-in is refused because the address isn't verified yet. */
+	let unverified = $state(false);
 	const hydrated = useHydrated();
 
 	const isSignUp = $derived(mode === 'sign-up');
+	const callbackURL = $derived(verifyEmailCallback(redirectTo));
 
 	async function onsubmit(event: SubmitEvent) {
 		event.preventDefault();
 		pending = true;
 		error = null;
+		unverified = false;
 		const result = isSignUp
-			? await authClient.signUp.email({ name, email, password, callbackURL: redirectTo })
-			: await authClient.signIn.email({ email, password });
+			? await authClient.signUp.email({ name, email, password, callbackURL })
+			: await authClient.signIn.email({ email, password, callbackURL });
 		pending = false;
 		if (result.error) {
+			if (result.error.code === 'EMAIL_NOT_VERIFIED') {
+				unverified = true;
+				return;
+			}
 			error = result.error.message ?? 'Something went wrong';
 			return;
 		}
@@ -61,6 +71,7 @@
 				<Alert.Title>Check your email</Alert.Title>
 				<Alert.Description>We sent a verification link to {email}. Open it to finish signing up.</Alert.Description>
 			</Alert.Root>
+			<div class="mt-4"><ResendVerification {email} {callbackURL} /></div>
 		{:else}
 			{#if notice}
 				<Alert.Root class="mb-4">
@@ -96,6 +107,13 @@
 						<Alert.Root variant="destructive">
 							<Alert.Title>{error}</Alert.Title>
 						</Alert.Root>
+					{/if}
+					{#if unverified}
+						<Alert.Root>
+							<Alert.Title>Verify your email first</Alert.Title>
+							<Alert.Description>Open the link we sent to {email}, then sign in. Can't find it?</Alert.Description>
+						</Alert.Root>
+						<ResendVerification {email} {callbackURL} />
 					{/if}
 				</Field.FieldGroup>
 			</form>

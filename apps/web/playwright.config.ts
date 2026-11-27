@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const webPort = Number(process.env.WEB_PORT ?? 5180);
 const baseURL = `http://localhost:${webPort}`;
+const apiPort = Number(process.env.API_PORT ?? 3000);
 
 /**
  * Starts the API and the web app (production build via `vite preview` in CI,
@@ -19,7 +20,7 @@ export default defineConfig({
 	webServer: [
 		{
 			command: 'bun run --cwd ../api start',
-			url: 'http://localhost:3000/health',
+			url: `http://localhost:${apiPort}/health`,
 			reuseExistingServer: !process.env.CI,
 			stdout: 'pipe',
 		},

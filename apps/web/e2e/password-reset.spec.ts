@@ -1,45 +1,25 @@
-import { createDb, sql } from '@app/db';
-import { expect, type Page, test } from '@playwright/test';
+import { sql } from '@app/db';
+import { expect, test } from '@playwright/test';
+import { formReady, signUp, uniqueEmail, withDb } from './helpers.ts';
 
-/**
- * Auth forms keep their submit button disabled until hydration. Wait for it before typing:
- * hydration resets the inputs, so text filled into the server-rendered HTML would be lost.
- */
-async function formReady(page: Page, submit: string) {
-	await expect(page.getByRole('button', { name: submit })).toBeEnabled();
-}
-
-/**
- * The worker isn't part of the e2e run, so instead of reading an inbox the test
- * reads the one-time token Better Auth stored, then follows the same link the email contains.
- */
+/** The e2e run has no worker, so read the one-time token Better Auth stored instead of an inbox. */
 async function latestResetToken(email: string): Promise<string> {
-	const databaseUrl = process.env.DATABASE_URL;
-	if (!databaseUrl) throw new Error('DATABASE_URL is not set (run via `bun run test:e2e`)');
-	const db = createDb(databaseUrl, { max: 1 });
-	try {
-		const rows = await db.execute<{ identifier: string }>(sql`
+	const rows = await withDb((db) =>
+		db.execute<{ identifier: string }>(sql`
 			select v.identifier from verification v join "user" u on u.id = v.value
 			where u.email = ${email} and v.identifier like 'reset-password:%'
-			order by v.created_at desc limit 1`);
-		const identifier = rows[0]?.identifier;
-		if (!identifier) throw new Error(`no reset token for ${email}`);
-		return identifier.slice('reset-password:'.length);
-	} finally {
-		await db.close();
-	}
+			order by v.created_at desc limit 1`),
+	);
+	const identifier = rows[0]?.identifier;
+	if (!identifier) throw new Error(`no reset token for ${email}`);
+	return identifier.slice('reset-password:'.length);
 }
 
 test('forgot password → reset link → sign in with the new password', async ({ page }) => {
-	const email = `reset-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+	const email = uniqueEmail('reset');
 
 	await page.goto('/sign-up');
-	await formReady(page, 'Sign up');
-	await page.getByLabel('Name').fill('Reset User');
-	await page.getByLabel('Email').fill(email);
-	await page.getByLabel('Password').fill('old-password-123');
-	await page.getByRole('button', { name: 'Sign up' }).click();
-	await expect(page).toHaveURL(/\/projects$/);
+	await signUp(page, { name: 'Reset User', email, password: 'old-password-123' });
 	await page.getByRole('button', { name: 'Sign out' }).click();
 	await expect(page).toHaveURL(/\/$/);
 
